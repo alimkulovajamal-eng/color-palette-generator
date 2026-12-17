@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color Palette Generator</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:#f8fafc;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:28px 16px;color:#0f172a}
+  .wrap{max-width:900px;margin:0 auto;text-align:center}
+  h1{margin:0 0 8px;font-size:26px}
+  p{margin:0 0 20px;color:#64748b;font-size:14px}
+  .gen{border:0;padding:13px 26px;border-radius:999px;background:#0f172a;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+  .gen:hover{background:#334155}
+  .palette{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:28px}
+  .swatch{border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 10px 24px rgba(15,23,42,.1);cursor:pointer;transition:.15s}
+  .swatch:hover{transform:translateY(-4px)}
+  .color{height:160px}
+  .hex{padding:12px 4px;font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:600;color:#334155}
+  @media(max-width:600px){.palette{grid-template-columns:repeat(2,1fr)}.color{height:120px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Color Palette Generator</h1>
+  <p>Click a color to copy its hex code.</p>
+  <button class="gen" id="gen">Generate palette</button>
+  <div class="palette" id="palette"></div>
+</div>
+<script>
+function randomHsl(){
+  var h = Math.floor(Math.random() * 360);
+  var s = 55 + Math.floor(Math.random() * 30);
+  var l = 40 + Math.floor(Math.random() * 25);
+  return { h: h, s: s, l: l };
+}
+function hslToHex(h, s, l){
+  s /= 100; l /= 100;
+  var c = (1 - Math.abs(2 * l - 1)) * s;
+  var x = c * (1 - Math.abs((h / 60) % 2 - 1));
+  var m = l - c / 2;
+  var r = 0, g = 0, b = 0;
+  if(h < 60){ r = c; g = x; }
+  else if(h < 120){ r = x; g = c; }
+  else if(h < 180){ g = c; b = x; }
+  else if(h < 240){ g = x; b = c; }
+  else if(h < 300){ r = x; b = c; }
+  else { r = c; b = x; }
+  function toHex(v){ var n = Math.round((v + m) * 255); var t = n.toString(16); return t.length === 1 ? '0' + t : t; }
+  return '#' + toHex(r) + toHex(g) + toHex(b);
+}
+function makePalette(){
+  var wrap = document.getElementById('palette');
+  wrap.innerHTML = '';
+  for(var i = 0; i < 5; i++){
+    var c = randomHsl();
+    var hex = hslToHex(c.h, c.s, c.l);
+    var sw = document.createElement('div');
+    sw.className = 'swatch';
+    sw.innerHTML = '<div class="color" style="background:' + hex + '"></div><div class="hex">' + hex + '</div>';
+    (function(code){
+      sw.onclick = function(){
+        if(navigator.clipboard) navigator.clipboard.writeText(code);
+        var old = sw.querySelector('.hex').textContent;
+        sw.querySelector('.hex').textContent = 'Copied!';
+        setTimeout(function(){ sw.querySelector('.hex').textContent = old; }, 900);
+      };
+    })(hex);
+    wrap.appendChild(sw);
+  }
+}
+document.getElementById('gen').onclick = makePalette;
+makePalette();
+</script>
+</body>
+</html>
